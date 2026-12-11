@@ -46,7 +46,7 @@ function App() {
   const { keyboardHeight } = useKeyboardHeight();
   const [ win, setWin ] = useState({ innerHeight: window.innerHeight, innerWidth: window.innerWidth });
   const [ startSpeaking, setStartSpeaking ] = useState(showSpeaking);
-  const [isSettingsDisplay, setSettingsDisplay] = useState(false);
+  const [ isSettingsDisplay, setSettingsDisplay ] = useState(false);
 
   const containerStyle = {
     '--keyboardHeight': keyboardHeight + 'px',

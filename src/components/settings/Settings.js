@@ -13,8 +13,8 @@ function Settings({ onClose, onChange }) {
 
   const defaultFontSize = 18;
   const defaultLanguage = 'en-US'
-  const minDelaySpeak = 5;
-  const maxDelaySpeak = 12;
+  const minDelaySpeak = 2;
+  const maxDelaySpeak = 8;
   const marksSpeakDelay = {}; for (let i = minDelaySpeak; i <= maxDelaySpeak; i++) { marksSpeakDelay[`${i}`] = { label:`${i}`}; }
   const marksFontSize = {}; for (let i = fontSizeMin; i <= fontSizeMax; i+=fontSizeInterval) { marksFontSize[`${i}`] = { label:`${i}`}; }
 
@@ -66,7 +66,7 @@ function Settings({ onClose, onChange }) {
         {Field(SelectVoice(), 'Voice')}
         {Field(<ColorPicker value={colorHighlight} onChange={(c) => setColorHighlight(c.toHexString())}/>, 'Highlight Color')}
         {Field(<ColorPicker value={colorText} onChange={(c) => setColorText(c.toHexString())}/>, 'Color')}
-        {Field(<Slider min={fontSizeMin} max={fontSizeMax} marks={marksFontSize} included={false} defaultValue={fontSize} onChange={setFontSize}/>, 'Font Size')}
+        {Field(<Slider min={fontSizeMin} max={fontSizeMax} marks={marksFontSize} step={null} included={false} defaultValue={fontSize} onChange={setFontSize}/>, 'Font Size')}
         {Field(SampleHighlightText())}
         <button onClick={onClose} className='settings-buttonClose'>Close</button>
       </div>
