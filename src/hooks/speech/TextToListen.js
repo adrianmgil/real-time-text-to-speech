@@ -3,7 +3,7 @@ import { useLocalStorage } from '../../components/settings/settings.hook';
 import { SettingEnum } from '../../enum/SwttingEnum';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 
-export function useTextToListen({ isDebugMode, initListen, disabled }) {
+export function useTextToListen({ isDebugMode, initListen, disabled, showListenTimestamp }) {
     const [savedText, setSavedText] = useLocalStorage(SettingEnum.TRANSCRIPT);
     const [listeningEnabled, setListeningEnabled] = useState(false);
     const {
@@ -15,21 +15,43 @@ export function useTextToListen({ isDebugMode, initListen, disabled }) {
         browserSupportsContinuousListening
     } = useSpeechRecognition({clearTranscriptOnListen: false});
 
+    const formattedDatetime = (datetime) => {
+        return Intl.DateTimeFormat('en-US', {
+            dateStyle: 'short',
+            timeStyle: 'medium',
+        }).format(datetime ?? new Date());
+    };
+
     const onStartListen = (async(e) => {
         setListeningEnabled(true);
     });
+
     const onStopListen = ((e) => {
         setListeningEnabled(false);
     });
 
     const onTextListenClear = () => {
-        setSavedText('')
+        setSavedText(formattedTimestamp())
         resetTranscript();
     };
 
+    const formattedTimestamp = useCallback((prevHtml = '') => {
+        if (!listening){
+            return '';
+        }
+        if (!showListenTimestamp) {
+            return '<br>';
+        }
+        return `${prevHtml}<span class="timestamp">${formattedDatetime()}</span>`;
+    },[listening, showListenTimestamp])
+
     const getFullTranscript = useCallback(() => {
-        return [savedText, (finalTranscript || transcript)].filter(Boolean).join('<br><br>');
-    }, [savedText, transcript, finalTranscript]);
+        if (finalTranscript) {
+            return [savedText, finalTranscript].filter(Boolean).join('<br>') + formattedTimestamp('<br>');
+        }
+
+        return [savedText, transcript].filter(Boolean).join('<br>');
+    }, [savedText, transcript, finalTranscript, formattedTimestamp]);
 
     const saveTranscript = useCallback(() => {
         if (transcript){
@@ -58,6 +80,12 @@ export function useTextToListen({ isDebugMode, initListen, disabled }) {
             onStartListen();
         }
     },[initListen, listeningEnabled])
+
+    useEffect(() => {
+        if (listening) {
+            setSavedText(prev => prev + formattedTimestamp('<br><br>'));
+        }
+    },[listening, setSavedText, formattedTimestamp, resetTranscript])
 
     useEffect(() => {
         // const handleVisibilityChange = () => {

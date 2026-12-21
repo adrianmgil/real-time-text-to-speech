@@ -9,4 +9,5 @@ export const SettingEnum = Object.freeze({
     INIT_LISTEN: 'InitListen',
     SHOW_LISTEN: 'showListen',
     SHOW_SPEAKING: 'showSpeaking',
+    SHOW_LISTEN_TIMESTAMP: 'showListenTimeStamp',
 });

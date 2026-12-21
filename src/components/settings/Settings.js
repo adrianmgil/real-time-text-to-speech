@@ -28,10 +28,11 @@ function Settings({ onClose, onChange }) {
   const [ InitListen, setInitListen ] = useLocalStorage(SettingEnum.INIT_LISTEN, false);
   const [ showListen, setShowListen ] = useLocalStorage(SettingEnum.SHOW_LISTEN, true);
   const [ showSpeaking, setShowSpeaking ] = useLocalStorage(SettingEnum.SHOW_SPEAKING, true);
+  const [ showListenTimestamp, setShowListenTimestamp] = useLocalStorage(SettingEnum.SHOW_LISTEN_TIMESTAMP, false);
   
   useEffect(()  => {
     onChange();
-  },[onChange, darkTheme, colorHighlight, colorText, voice, speakDelay, fontSize, showListen]);
+  },[onChange, darkTheme, colorHighlight, colorText, voice, speakDelay, fontSize, showListen, showListenTimestamp]);
 
   const Field = (component, label) => {
     return <div className={'fieldRow'}><label>{label ? `${label}:`:``}</label><div className={'component'}>{component}</div></div>
@@ -60,6 +61,7 @@ function Settings({ onClose, onChange }) {
       <div>
         {SwitchField('Theme', <Switch defaultValue={darkTheme} onChange={setDarkTheme} />, 'Light', 'Dark')}
         {SwitchField('Listening', <Switch defaultValue={showListen} onChange={setShowListen} />, 'Hide', 'Show')}
+        {SwitchField('Listening Timestamp', <Switch defaultValue={showListenTimestamp} onChange={setShowListenTimestamp} />, 'Hide', 'Show')}
         {SwitchField('Initial Listening', <Switch defaultValue={InitListen} onChange={setInitListen} />, 'Disabled', 'Enabled')}
         {SwitchField('Initial Speaking', <Switch defaultValue={showSpeaking} onChange={setShowSpeaking} />, 'Disabled', 'Enabled')}
         {Field(<Slider min={minDelaySpeak} max={maxDelaySpeak} marks={marksSpeakDelay} included={false} defaultValue={speakDelay} onChange={setSpeakDelay} />, 'Speak Delay (sec)')}
