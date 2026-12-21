@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocalStorage } from '../../components/settings/settings.hook';
 import { SettingEnum } from '../../enum/SwttingEnum';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 
-export function useTextToListen({ isDebugMode, initListen, disabled, showListenTimestamp }) {
+export function useTextToListen({ isDebugMode, initListen, disabled }) {
     const [savedText, setSavedText] = useLocalStorage(SettingEnum.TRANSCRIPT);
     const [listeningEnabled, setListeningEnabled] = useState(false);
     const {
@@ -15,12 +15,9 @@ export function useTextToListen({ isDebugMode, initListen, disabled, showListenT
         browserSupportsContinuousListening
     } = useSpeechRecognition({clearTranscriptOnListen: false});
 
-    const formattedDatetime = (datetime) => {
-        return Intl.DateTimeFormat('en-US', {
-            dateStyle: 'short',
-            timeStyle: 'medium',
-        }).format(datetime ?? new Date());
-    };
+    const timestampRef = useRef(null);
+    const formattedDatetime = (datetime) => Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'medium' }).format(datetime ?? new Date());
+    const formaatedTimestamp = useCallback(() => `<span class="timestamp">${formattedDatetime(timestampRef.current)}</span>`, []);
 
     const onStartListen = (async(e) => {
         setListeningEnabled(true);
@@ -31,34 +28,37 @@ export function useTextToListen({ isDebugMode, initListen, disabled, showListenT
     });
 
     const onTextListenClear = () => {
-        setSavedText(formattedTimestamp())
-        resetTranscript();
+        handleResetTranscript('');
     };
 
-    const formattedTimestamp = useCallback((prevHtml = '') => {
-        if (!listening){
-            return '';
-        }
-        if (!showListenTimestamp) {
-            return '<br>';
-        }
-        return `${prevHtml}<span class="timestamp">${formattedDatetime()}</span>`;
-    },[listening, showListenTimestamp])
+    const handleResetTranscript = useCallback((text) => {
+        timestampRef.current = null;
+        setSavedText(text);
+        resetTranscript();
+    },[setSavedText, resetTranscript]);
 
     const getFullTranscript = useCallback(() => {
         if (finalTranscript) {
-            return [savedText, finalTranscript].filter(Boolean).join('<br>') + formattedTimestamp('<br>');
+            const fullText = [savedText, formaatedTimestamp(), finalTranscript].filter(Boolean).join('<br>');
+            return fullText;
         }
 
-        return [savedText, transcript].filter(Boolean).join('<br>');
-    }, [savedText, transcript, finalTranscript, formattedTimestamp]);
+        if (!timestampRef.current) {
+            timestampRef.current = new Date();
+        }
+
+        if (transcript) {
+            return [savedText, formaatedTimestamp(), transcript].filter(Boolean).join('<br>');
+        }
+
+        return [savedText].filter(Boolean).join('<br>');
+    }, [savedText, transcript, finalTranscript, formaatedTimestamp]);
 
     const saveTranscript = useCallback(() => {
         if (transcript){
-            setSavedText(getFullTranscript);
-            resetTranscript();
+            handleResetTranscript(getFullTranscript);
         }
-    }, [getFullTranscript, resetTranscript, setSavedText, transcript]);
+    }, [transcript, getFullTranscript, handleResetTranscript]);
 
     useEffect(() => {
         if (!disabled && listeningEnabled && !listening) {
@@ -73,19 +73,13 @@ export function useTextToListen({ isDebugMode, initListen, disabled, showListenT
         if (finalTranscript) {
             saveTranscript();
         }
-    }, [saveTranscript, finalTranscript]);
+    }, [finalTranscript, saveTranscript]);
 
     useEffect(() => {
         if (initListen && !listeningEnabled) {
             onStartListen();
         }
     },[initListen, listeningEnabled])
-
-    useEffect(() => {
-        if (listening) {
-            setSavedText(prev => prev + formattedTimestamp('<br><br>'));
-        }
-    },[listening, setSavedText, formattedTimestamp, resetTranscript])
 
     useEffect(() => {
         // const handleVisibilityChange = () => {

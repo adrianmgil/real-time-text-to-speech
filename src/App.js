@@ -45,7 +45,7 @@ function App() {
   const fullScreenHandle = useFullScreenHandle();
   const contentEditorsRef = useRef(null);
   const { textToSpeak, onKeyDown, onBeforeInput, onTextToSpeakClear, onTextToSpeakChange, onBeforePaste, indexLocked } = useTextToSpeech({ isDebugMode });
-  const { textToListen, listening, onStartListen, onStopListen, onTextListenClear, isSupport: isListenSupport } = useTextToListen({ isDebugMode, initListen, disabled: !showListen, showListenTimestamp });
+  const { textToListen, listening, onStartListen, onStopListen, onTextListenClear, isSupport: isListenSupport } = useTextToListen({ isDebugMode, initListen, disabled: !showListen });
   const { keyboardHeight } = useKeyboardHeight();
   const [ win, setWin ] = useState({ innerHeight: window.innerHeight, innerWidth: window.innerWidth });
   const [ startSpeaking, setStartSpeaking ] = useState(showSpeaking);
@@ -76,7 +76,7 @@ function App() {
         <div className='contentEditors' ref={contentEditorsRef}>
           {showListen && <>
             <ContentEditor
-              className={`textListen ${listening?'':'invert'}`}
+              className={`textListen ${listening?'':'invert'} ${showListenTimestamp?'':'noTimestamp'} `}
               html={textToListen}
               height={resize.topHeight}
               onClear={onTextListenClear}
