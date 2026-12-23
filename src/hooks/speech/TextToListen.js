@@ -3,12 +3,12 @@ import { useLocalStorage } from '../../components/settings/settings.hook';
 import { SettingEnum } from '../../enum/SwttingEnum';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 
-export function useTextToListen({ isDebugMode, initListen, disabled }) {
+export function useTextToListen({ initListen, disabled }) {
     const [savedText, setSavedText] = useLocalStorage(SettingEnum.TRANSCRIPT);
     const [listeningEnabled, setListeningEnabled] = useState(false);
     const {
-        transcript,
         listening,
+        transcript,
         finalTranscript,
         resetTranscript,
         browserSupportsSpeechRecognition,
@@ -19,28 +19,9 @@ export function useTextToListen({ isDebugMode, initListen, disabled }) {
     const formattedDatetime = (datetime) => Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'medium' }).format(datetime ?? new Date());
     const formaatedTimestamp = useCallback(() => `<span class="timestamp">${formattedDatetime(timestampRef.current)}</span>`, []);
 
-    const onStartListen = (async(e) => {
-        setListeningEnabled(true);
-    });
-
-    const onStopListen = ((e) => {
-        setListeningEnabled(false);
-    });
-
-    const onTextListenClear = () => {
-        handleResetTranscript('');
-    };
-
-    const handleResetTranscript = useCallback((text) => {
-        timestampRef.current = null;
-        setSavedText(text);
-        resetTranscript();
-    },[setSavedText, resetTranscript]);
-
     const getFullTranscript = useCallback(() => {
         if (finalTranscript) {
-            const fullText = [savedText, formaatedTimestamp(), finalTranscript].filter(Boolean).join('<br>');
-            return fullText;
+            return [savedText, formaatedTimestamp(), finalTranscript].filter(Boolean).join('<br>');
         }
 
         if (!timestampRef.current) {
@@ -54,20 +35,15 @@ export function useTextToListen({ isDebugMode, initListen, disabled }) {
         return [savedText].filter(Boolean).join('<br>');
     }, [savedText, transcript, finalTranscript, formaatedTimestamp]);
 
-    const saveTranscript = useCallback(() => {
-        if (transcript){
-            handleResetTranscript(getFullTranscript);
-        }
-    }, [transcript, getFullTranscript, handleResetTranscript]);
+    const handleResetTranscript = useCallback((text = '') => {
+        timestampRef.current = null;
+        setSavedText(text);
+        resetTranscript();
+    },[setSavedText, resetTranscript]);
 
-    useEffect(() => {
-        if (!disabled && listeningEnabled && !listening) {
-            SpeechRecognition.startListening({ continuous: browserSupportsContinuousListening, interimResults: true, language:'en-US' });
-        }
-        if ((disabled || !listeningEnabled) && listening) {
-            SpeechRecognition.stopListening();
-        }
-    }, [listeningEnabled, listening, browserSupportsContinuousListening, disabled]);
+    const saveTranscript = useCallback(() => {
+        handleResetTranscript(getFullTranscript);
+    },[handleResetTranscript, getFullTranscript]);
 
     useEffect(() => {
         if (finalTranscript) {
@@ -77,25 +53,36 @@ export function useTextToListen({ isDebugMode, initListen, disabled }) {
 
     useEffect(() => {
         if (initListen && !listeningEnabled) {
-            onStartListen();
+            setListeningEnabled(true);
         }
     },[initListen, listeningEnabled])
 
     useEffect(() => {
-        // const handleVisibilityChange = () => {
-        //     if (document.visibilityState === 'hidden') {
-        //         saveTranscript();
-        //     }
-        // };
-        
+        if (!disabled && listeningEnabled && !listening) {
+            SpeechRecognition.startListening({ continuous: browserSupportsContinuousListening, interimResults: true, language:'en-US' });
+            const recognition = SpeechRecognition.getRecognition();
+            if (recognition) {
+                recognition.unspokenPunctuation = true;
+            }
+        }
+        if ((disabled || !listeningEnabled) && listening) {
+            SpeechRecognition.stopListening();
+        }
+    }, [listeningEnabled, listening, browserSupportsContinuousListening, disabled]);
+
+    useEffect(() => {
         window.addEventListener('beforeunload', saveTranscript);
-        //document.addEventListener('visibilitychange', handleVisibilityChange);
     
         return () => {
             window.removeEventListener('beforeunload', saveTranscript);
-            //document.removeEventListener('visibilitychange', handleVisibilityChange);
         };    
     },[saveTranscript])
 
-    return { textToListen: getFullTranscript(), listening, onStartListen, onStopListen, onTextListenClear, isSupport: browserSupportsSpeechRecognition && browserSupportsContinuousListening};
+    return {
+        textToListen: getFullTranscript(),
+        listening,
+        onStartListen: () => setListeningEnabled(true),
+        onStopListen: () => setListeningEnabled(false),
+        onTextListenClear: () => handleResetTranscript(),
+        isSupport: browserSupportsSpeechRecognition && browserSupportsContinuousListening};
 }

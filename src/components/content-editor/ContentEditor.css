@@ -5,8 +5,8 @@
     background-color: transparent;
     display: block;
     width: stretch;
-    padding: 0.6rem;
-    border-radius: 0.5rem;
+    padding: 0.5rem;
+    border-radius: 0.3rem;
     border-width: 0.2rem;
     border-style: solid;
     white-space: pre-wrap;
@@ -15,7 +15,7 @@
 .buttonClear {
     position: absolute;
     right: 0.5rem;
-    bottom: 0.5rem;
+    bottom: 0.2rem;
     scale: 0.8;
 }
 
@@ -39,7 +39,7 @@
 }
 
 .content-editor-contrainer:focus-within {
-    outline: solid 2px var(--colorText, --colorTextDefault);;
+    outline: solid 2px var(--colorText, --colorTextDefault);
 }
 
 .color-theme-dark .content-editor-contrainer {
