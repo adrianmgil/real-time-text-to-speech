@@ -41,11 +41,12 @@ function App() {
   const initListen = (localStorage.getItem(SettingEnum.INIT_LISTEN) === 'true') && showListen;
   const showListenTimestamp = localStorage.getItem(SettingEnum.SHOW_LISTEN_TIMESTAMP) === 'true';
   const [,setFontSize] = useLocalStorage(SettingEnum.FONT_SIZE);
+  const profanityLevel = localStorage.getItem(SettingEnum.PROFANITY_LEVEL)
 
   const fullScreenHandle = useFullScreenHandle();
   const contentEditorsRef = useRef(null);
   const { textToSpeak, onKeyDown, onBeforeInput, onTextToSpeakClear, onTextToSpeakChange, onBeforePaste, indexLocked } = useTextToSpeech({ isDebugMode });
-  const { textToListen, listening, onStartListen, onStopListen, onTextListenClear, isSupport: isListenSupport } = useTextToListen({ isDebugMode, initListen, disabled: !showListen });
+  const { textToListen, listening, onStartListen, onStopListen, onTextListenClear, isSupport: isListenSupport } = useTextToListen({ isDebugMode, initListen, disabled: !showListen, profanityLevel });
   const { keyboardHeight } = useKeyboardHeight();
   const [ win, setWin ] = useState({ innerHeight: window.innerHeight, innerWidth: window.innerWidth });
   const [ startSpeaking, setStartSpeaking ] = useState(showSpeaking);

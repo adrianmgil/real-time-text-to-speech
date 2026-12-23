@@ -10,4 +10,5 @@ export const SettingEnum = Object.freeze({
     SHOW_LISTEN: 'showListen',
     SHOW_SPEAKING: 'showSpeaking',
     SHOW_LISTEN_TIMESTAMP: 'showListenTimeStamp',
+    PROFANITY_LEVEL: 'profanityLevel',
 });

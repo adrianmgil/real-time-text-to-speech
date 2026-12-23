@@ -15,8 +15,11 @@ function Settings({ onClose, onChange }) {
   const defaultLanguage = 'en-US'
   const minDelaySpeak = 2;
   const maxDelaySpeak = 8;
+  const minProfanityLevel = 0;
+  const maxProfanityLevel = 5;
   const marksSpeakDelay = {}; for (let i = minDelaySpeak; i <= maxDelaySpeak; i++) { marksSpeakDelay[`${i}`] = { label:`${i}`}; }
-  const marksFontSize = {}; for (let i = fontSizeMin; i <= fontSizeMax; i+=fontSizeInterval) { marksFontSize[`${i}`] = { label:`${i}`}; }
+  const marksFontSize = {}; for (let i = fontSizeMin; i <= fontSizeMax; i+=fontSizeInterval) { marksFontSize[`${i}`] = { label:`${i === fontSizeMin ? 'Smallest' : i === fontSizeMax ? 'Largest' : '' }`}; }
+  const marksProfanity = { 0: { label: 'Low'}, 5: { label: 'High'} };
 
   const { voices } = useSpeechSynthesis();
   const [ darkTheme, setDarkTheme ] = useLocalStorage(SettingEnum.DARK_THEME, true);
@@ -29,10 +32,11 @@ function Settings({ onClose, onChange }) {
   const [ showListen, setShowListen ] = useLocalStorage(SettingEnum.SHOW_LISTEN, true);
   const [ showSpeaking, setShowSpeaking ] = useLocalStorage(SettingEnum.SHOW_SPEAKING, true);
   const [ showListenTimestamp, setShowListenTimestamp] = useLocalStorage(SettingEnum.SHOW_LISTEN_TIMESTAMP, false);
+  const [ profanityLevel, setProfanityLevel ] = useLocalStorage(SettingEnum.PROFANITY_LEVEL, 0);
   
   useEffect(()  => {
     onChange();
-  },[onChange, darkTheme, colorHighlight, colorText, voice, speakDelay, fontSize, showListen, showListenTimestamp]);
+  },[onChange, darkTheme, colorHighlight, colorText, voice, speakDelay, fontSize, showListen, showListenTimestamp, profanityLevel]);
 
   const Field = (component, label) => {
     return <div className={'fieldRow'}><label>{label ? `${label}:`:``}</label><div className={'component'}>{component}</div></div>
@@ -65,10 +69,11 @@ function Settings({ onClose, onChange }) {
         {SwitchField('Initial Listening', <Switch defaultValue={InitListen} onChange={setInitListen} />, 'Disabled', 'Enabled')}
         {SwitchField('Initial Speaking', <Switch defaultValue={showSpeaking} onChange={setShowSpeaking} />, 'Disabled', 'Enabled')}
         {Field(<Slider min={minDelaySpeak} max={maxDelaySpeak} marks={marksSpeakDelay} included={false} defaultValue={speakDelay} onChange={setSpeakDelay} />, 'Speak Delay (sec)')}
+        {Field(<Slider min={minProfanityLevel} max={maxProfanityLevel} marks={marksProfanity} dots={true} included={false} defaultValue={profanityLevel} onChange={setProfanityLevel}/>, 'Profanity Level')}
         {Field(SelectVoice(), 'Voice')}
         {Field(<ColorPicker value={colorHighlight} onChange={(c) => setColorHighlight(c.toHexString())}/>, 'Highlight Color')}
         {Field(<ColorPicker value={colorText} onChange={(c) => setColorText(c.toHexString())}/>, 'Color')}
-        {Field(<Slider min={fontSizeMin} max={fontSizeMax} marks={marksFontSize} step={null} included={false} defaultValue={fontSize} onChange={setFontSize}/>, 'Font Size')}
+        {Field(<Slider min={fontSizeMin} max={fontSizeMax} marks={marksFontSize} step={fontSizeInterval} dots={true} included={false} defaultValue={fontSize} onChange={setFontSize}/>, 'Font Size')}
         {Field(SampleHighlightText())}
         <button onClick={onClose} className='settings-buttonClose'>Close</button>
       </div>

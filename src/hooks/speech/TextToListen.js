@@ -3,7 +3,7 @@ import { useLocalStorage } from '../../components/settings/settings.hook';
 import { SettingEnum } from '../../enum/SwttingEnum';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
 
-export function useTextToListen({ initListen, disabled }) {
+export function useTextToListen({ initListen, disabled, profanityLevel = 0 }) {
     const [savedText, setSavedText] = useLocalStorage(SettingEnum.TRANSCRIPT);
     const [listeningEnabled, setListeningEnabled] = useState(false);
     const {
@@ -58,17 +58,33 @@ export function useTextToListen({ initListen, disabled }) {
     },[initListen, listeningEnabled])
 
     useEffect(() => {
+        if ((disabled || !listeningEnabled) && listening) {
+            SpeechRecognition.abortListening();
+        }
         if (!disabled && listeningEnabled && !listening) {
-            SpeechRecognition.startListening({ continuous: browserSupportsContinuousListening, interimResults: true, language:'en-US' });
             const recognition = SpeechRecognition.getRecognition();
             if (recognition) {
                 recognition.unspokenPunctuation = true;
+                recognition.maxAlternatives = profanityLevel;
             }
+        console.log(listening);
+        console.log(listeningEnabled);
+            SpeechRecognition.startListening({ continuous: browserSupportsContinuousListening, interimResults: true, language:'en-US' });
         }
-        if ((disabled || !listeningEnabled) && listening) {
-            SpeechRecognition.stopListening();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [listeningEnabled, listening, disabled]);
+
+    useEffect(() => {
+        const updateProfanity = async() => {
+            setListeningEnabled(false);
+            await new Promise((resolve) => setTimeout(resolve, 150));
+            setListeningEnabled(true);
         }
-    }, [listeningEnabled, listening, browserSupportsContinuousListening, disabled]);
+        if (listening && listeningEnabled) {
+            updateProfanity();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    },[profanityLevel])
 
     useEffect(() => {
         window.addEventListener('beforeunload', saveTranscript);
