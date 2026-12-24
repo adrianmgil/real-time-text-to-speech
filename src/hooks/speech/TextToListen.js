@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useLocalStorage } from '../../components/settings/settings.hook';
 import { SettingEnum } from '../../enum/SwttingEnum';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
@@ -19,18 +19,13 @@ export function useTextToListen({ initListen, disabled, profanityLevel = 0 }) {
     const formattedDatetime = (datetime) => Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'medium' }).format(datetime ?? new Date());
     const formaatedTimestamp = () => `<span class="timestamp">${formattedDatetime(timestampRef.current)}</span>`;
 
-    const getFullTranscript = useCallback(() => {
-        if (finalTranscript) {
-            return [savedText, formaatedTimestamp(), finalTranscript].filter(Boolean).join('<br>');
-        }
-
+    const getFullTranscript = () => {
         if (!timestampRef.current) {
             timestampRef.current = new Date();
         }
 
         return transcript ? [savedText, formaatedTimestamp(), transcript].filter(Boolean).join('<br>') : savedText;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [transcript, finalTranscript]);
+    };
 
     const saveTranscript = (text) => {
         timestampRef.current = null;
@@ -39,7 +34,7 @@ export function useTextToListen({ initListen, disabled, profanityLevel = 0 }) {
     };
 
     useEffect(() => {
-        if (finalTranscript) {
+        if (finalTranscript !== '') {
             saveTranscript();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -56,6 +51,7 @@ export function useTextToListen({ initListen, disabled, profanityLevel = 0 }) {
             SpeechRecognition.stopListening();
             SpeechRecognition.abortListening();
         }
+
         if (!disabled && listeningEnabled && !listening) {
             const recognition = SpeechRecognition.getRecognition();
             if (recognition) {
@@ -79,14 +75,17 @@ export function useTextToListen({ initListen, disabled, profanityLevel = 0 }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     },[profanityLevel])
 
-    useEffect(() => {
-        window.addEventListener('beforeunload', () => saveTranscript());
+    useEffectEvent(() => {
+        const handleBeforeUnload = (e) => {
+            saveTranscript()
+        };
+
+        window.addEventListener('beforeunload', handleBeforeUnload);
     
         return () => {
-            window.removeEventListener('beforeunload', () => saveTranscript());
+            window.removeEventListener('beforeunload', handleBeforeUnload);
         };    
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    },[])
+    });
 
     return {
         textToListen: getFullTranscript(),
