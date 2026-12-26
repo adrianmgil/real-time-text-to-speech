@@ -112,7 +112,7 @@ export function useTextToSpeech({ isDebugMode }) {
     }
 
     const onChange = (e) => {
-        data.text = e.target.value || e.target.innerText;
+        data.text = !e.target ? e : e.target.value || e.target.innerText;
         setTextToSpeak(data.text);
         startSpeakDelayTimeout();
    };

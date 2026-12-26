@@ -30,6 +30,7 @@ function App() {
       [SettingEnum.SHOW_SPEAKING]: true,
       [SettingEnum.SHOW_LISTEN]: true,
       [SettingEnum.SHOW_LISTEN_TIMESTAMP]: false,
+      [SettingEnum.PROFANITY_LEVEL]: 0,
   });
 
   const isDarkTheme = localStorage.getItem(SettingEnum.DARK_THEME);
@@ -38,15 +39,13 @@ function App() {
   const fontSize = localStorage.getItem(SettingEnum.FONT_SIZE);
   const showSpeaking = localStorage.getItem(SettingEnum.SHOW_SPEAKING) === 'true';
   const showListen = localStorage.getItem(SettingEnum.SHOW_LISTEN)  === 'true';
-  const initListen = (localStorage.getItem(SettingEnum.INIT_LISTEN) === 'true') && showListen;
   const showListenTimestamp = localStorage.getItem(SettingEnum.SHOW_LISTEN_TIMESTAMP) === 'true';
   const [,setFontSize] = useLocalStorage(SettingEnum.FONT_SIZE);
-  const profanityLevel = localStorage.getItem(SettingEnum.PROFANITY_LEVEL)
 
   const fullScreenHandle = useFullScreenHandle();
   const contentEditorsRef = useRef(null);
   const { textToSpeak, onKeyDown, onBeforeInput, onTextToSpeakClear, onTextToSpeakChange, onBeforePaste, indexLocked } = useTextToSpeech({ isDebugMode });
-  const { textToListen, listening, onStartListen, onStopListen, onTextListenClear, isSupport: isListenSupport } = useTextToListen({ isDebugMode, initListen, disabled: !showListen, profanityLevel });
+  const { textToListen, listening, onStartListen, onStopListen, onTextListenClear, isSupport: isListenSupport } = useTextToListen({ disabled: !showListen });
   const { keyboardHeight } = useKeyboardHeight();
   const [ win, setWin ] = useState({ innerHeight: window.innerHeight, innerWidth: window.innerWidth });
   const [ startSpeaking, setStartSpeaking ] = useState(showSpeaking);

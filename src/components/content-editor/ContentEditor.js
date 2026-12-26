@@ -1,5 +1,5 @@
 import './ContentEditor.css'
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import { ReactComponent as TrashIcon } from './trash.svg';
 import ContentEditable from 'react-contenteditable';
 
@@ -17,6 +17,7 @@ function ContentEditor({
     const [scrollLocked, setScrollLocked] = useState(false);
     const editorRef = useRef(null);
     const htmlRegex = /<\/?[a-z][\s\S]*|\/?[a-z][\s\S]*>/i;
+    const [, forceUpdate] = useReducer(x => x + 1, 0);
 
     const handlePaste = (e) => {
         e.preventDefault();
@@ -38,28 +39,29 @@ function ContentEditor({
         }
     }
 
-    const onBeforeInput = (e) => {
+    const handleChange = (e) => {
         if (isLocked()) {
-            e.preventDefault();
+            onChange(editorRef.current.lastHtml);
+            moveCursorToEnd();
+            forceUpdate();
+            return;
         }
+        onChange(e);
     }
 
-    const isLocked = () => {
+    const isLocked = (extraLength = 0) => {
         if (indexLocked > 0) {
+            const editor = editorRef.current.el.current;
             const selection = window.getSelection();
             const range = selection.getRangeAt(0);
             const preSelectionRange = range.cloneRange();
-            preSelectionRange.selectNodeContents(editorRef.current.el.current);
+            preSelectionRange.selectNodeContents(editor);
             preSelectionRange.setEnd(range.startContainer, range.startOffset);
-
-            // Plain-text character index relative to the container
-            const startOffset = preSelectionRange.toString().length;
-            //const selectedText = range.toString();
-            //const textOnlyEndOffset = textOnlyStartOffset + selectedText.length;
+            const currentLength = preSelectionRange.toString().length;
 
             return  !editorRef.current.lastHtml
-                || (startOffset === 0 && range.startContainer.textContent !== '')
-                || (startOffset !== 0 && startOffset < indexLocked);
+                || (currentLength === 0 && range.startContainer.textContent !== '')
+                || (currentLength !== 0 && currentLength < indexLocked + extraLength);
         }
         return false;
     }
@@ -68,22 +70,22 @@ function ContentEditor({
         if (e.nativeEvent.type === 'mouseup' && isLocked()) {
             const selection = window.getSelection();
             if (selection.toString().length === 0) {
-                setFocusToEnd();
+                moveCursorToEnd();
                 return;
             }
         }
     };
         
-    const setFocusToEnd = () => {
+    const moveCursorToEnd = () => {
         const length = editorRef.current.lastHtml.length;
         if (length) {
-            const el = editorRef.current.el.current;
-            const range = document.createRange();
-            range.selectNodeContents(el);
-            range.collapse(false);
+            const editor = editorRef.current.el.current;
+            const endRange = document.createRange();
+            endRange.selectNodeContents(editor);
+            endRange.collapse(false);
             const selection = window.getSelection();
             selection.removeAllRanges();
-            selection.addRange(range);
+            selection.addRange(endRange);
         }
     }
 
@@ -113,9 +115,8 @@ function ContentEditor({
                 className={className}
                 tagName='div'
                 disabled={disabled}
-                onChange={onChange}
+                onChange={handleChange}
                 onPaste={handlePaste}
-                onBeforeInput={onBeforeInput}
                 draggable={false}
                 onMouseDown={handleToggleScrollLocked}
                 onSelect={handleSelect}
