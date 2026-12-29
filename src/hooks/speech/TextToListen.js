@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useReducer, useRef, useState } from 'react';
 import { useLocalStorage } from '../../components/settings/settings.hook';
 import { SettingEnum } from '../../enum/SwttingEnum';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
@@ -10,6 +10,7 @@ export function useTextToListen({ disabled }) {
     const [savedText, setSavedText] = useLocalStorage(SettingEnum.TRANSCRIPT);
     const [listeningEnabled, setListeningEnabled] = useState(false);
     const timestampRef = useRef(null);
+    const [, forceUpdate] = useReducer(x => x + 1, 0);
     const formattedDatetime = (datetime) => Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'medium' }).format(datetime ?? new Date());
     const formaatedTimestamp = () => `<span class="timestamp">${formattedDatetime(timestampRef.current[0])}</span>`;
     const {
@@ -80,8 +81,9 @@ export function useTextToListen({ disabled }) {
     useEffect(() => {
         const updateProfanity = async() => {
             setListeningEnabled(false);
-            await new Promise((resolve) => setTimeout(resolve, 150));
+            forceUpdate();
             setListeningEnabled(true);
+            forceUpdate();
         }
         if (listening && listeningEnabled) {
             updateProfanity();
