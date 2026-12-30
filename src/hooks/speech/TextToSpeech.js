@@ -1,8 +1,9 @@
 import { useState, useRef, useMemo } from 'react';
 import { useSpeechSynthesis } from 'react-speech-kit';
+import logger from '../../logger';
 import './speech.css';
 
-export function useTextToSpeech({ isDebugMode }) {
+export function useTextToSpeech() {
 
     const [textToSpeak, setTextToSpeak] = useState('');
     const { speak, speaking, voices } = useSpeechSynthesis({onEnd: () => { onSpeakStopped(); }});
@@ -12,8 +13,6 @@ export function useTextToSpeech({ isDebugMode }) {
     const speakDelayTimer = useRef(null);
     const maxWords = 5;
     const delimiters = useMemo(() => /[.?!]( +)|[.?!]&nbsp;|[.?!]$/gmi, []);
-
-    const log = (message) => { if (isDebugMode) { console.log(JSON.parse(JSON.stringify(message))); }};
 
     const findEndIndexByTimestamp = () => {
         if (data.timestamp.length === 0) { return data.text.length; }
@@ -74,7 +73,7 @@ export function useTextToSpeech({ isDebugMode }) {
             const tempSpeakText = speakText.replace(/[.,?!]/g,'').replace(/&nbsp;/g,' ').trim();
             setHighlight(speakText);
             if (tempSpeakText) {
-                log(startChar + '[' + tempSpeakText + ']');
+                logger.info(startChar + '[' + tempSpeakText + ']');
             }
             speak({text: tempSpeakText, voice: langSepak, rate: 1.0});
             data.index += speakText.length;
@@ -99,7 +98,7 @@ export function useTextToSpeech({ isDebugMode }) {
                 if (speaking) {
                     const plainText = getPlainText(data.text);
                     data.timestamp.push({ index: plainText.length, datetime: new Date(Date.now() + speakDelay)});
-                    log(data.timestamp);
+                    logger.info(data.timestamp);
                 }
                 startSpeak('^');
             }, speakDelay);

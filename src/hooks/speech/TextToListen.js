@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useReducer, useRef, useState } from 'react';
 import { useLocalStorage } from '../../components/settings/settings.hook';
 import { SettingEnum } from '../../enum/SwttingEnum';
 import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognition';
+import logger from '../../logger';
 
 export function useTextToListen({ disabled }) {
     const timestampInterval = 120000; // 2 minutes
@@ -65,6 +66,7 @@ export function useTextToListen({ disabled }) {
         if ((disabled || !listeningEnabled) && listening) {
             SpeechRecognition.stopListening();
             SpeechRecognition.abortListening();
+            logger.info('listen stopped and aborted.');
         }
 
         if (!disabled && listeningEnabled && !listening) {
@@ -74,6 +76,7 @@ export function useTextToListen({ disabled }) {
                 recognition.maxAlternatives = profanityLevel;
             }
             SpeechRecognition.startListening({ continuous: browserSupportsContinuousListening, interimResults: true, language:'en-US' });
+            logger.info('listen started.');
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [listeningEnabled, listening, disabled]);
@@ -84,7 +87,9 @@ export function useTextToListen({ disabled }) {
             forceUpdate();
             setListeningEnabled(true);
             forceUpdate();
+            logger.info('profanity changed: listen restarted.');
         }
+
         if (listening && listeningEnabled) {
             updateProfanity();
         }
@@ -94,6 +99,7 @@ export function useTextToListen({ disabled }) {
     useEffectEvent(() => {
         const handleBeforeUnload = (e) => {
             saveTranscript()
+            logger.info('listen before unload - transcript saved.');
         };
 
         window.addEventListener('beforeunload', handleBeforeUnload);

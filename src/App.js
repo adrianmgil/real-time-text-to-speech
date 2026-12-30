@@ -18,9 +18,6 @@ import SpeakingButton from './components/buttons/speaking/SpeakingButton';
 import Settings from './components/settings/Settings';
 
 function App() {
-  const searchParams = new URLSearchParams(window.location.search);
-  const isDebugMode = searchParams.has('debug');
-  
   setDefaultLocalStorage(
   {
       [SettingEnum.DARK_THEME]: true,
@@ -44,7 +41,7 @@ function App() {
 
   const fullScreenHandle = useFullScreenHandle();
   const contentEditorsRef = useRef(null);
-  const { textToSpeak, onKeyDown, onBeforeInput, onTextToSpeakClear, onTextToSpeakChange, onBeforePaste, indexLocked } = useTextToSpeech({ isDebugMode });
+  const { textToSpeak, onKeyDown, onBeforeInput, onTextToSpeakClear, onTextToSpeakChange, onBeforePaste, indexLocked } = useTextToSpeech();
   const { textToListen, listening, onStartListen, onStopListen, onTextListenClear, isSupport: isListenSupport } = useTextToListen({ disabled: !showListen });
   const { keyboardHeight } = useKeyboardHeight();
   const [ win, setWin ] = useState({ innerHeight: window.innerHeight, innerWidth: window.innerWidth });
